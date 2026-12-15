@@ -1,25 +1,33 @@
-
 import 'login_screen.dart';
+
 import 'dart:math' as math;
+
 import 'profile_photo_screen.dart';
 import 'companion_selection_screen.dart';
 import 'home_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'firebase_options.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
+import 'supabase_config.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+await Supabase.initialize(
+  url: SupabaseConfig.url,
+  publishableKey: SupabaseConfig.publishableKey,
+  accessToken: () async {
+    return await FirebaseAuth.instance.currentUser?.getIdToken();
+  },
+);
   runApp(const KituBituApp());
 }
-
-
 
 class KituBituApp extends StatelessWidget {
   const KituBituApp({super.key});
@@ -29,12 +37,20 @@ class KituBituApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Kitu Bitu',
+      routes: {
+        '/login': (routeContext) => LoginScreen(
+          onCreateAccount: () {
+            Navigator.of(routeContext).pushNamedAndRemoveUntil(
+              '/',
+              (route) => false,
+            );
+          },
+        ),
+      },
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Roboto',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8957E5),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8957E5)),
       ),
       home: const LanguageScreen(),
     );
@@ -77,11 +93,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF17132F),
-              Color(0xFF35205F),
-              Color(0xFF7046A5),
-            ],
+            colors: [Color(0xFF17132F), Color(0xFF35205F), Color(0xFF7046A5)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -93,10 +105,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: 35),
-                const Text(
-                  '❤️',
-                  style: TextStyle(fontSize: 58),
-                ),
+                const Text('❤️', style: TextStyle(fontSize: 58)),
                 const SizedBox(height: 12),
                 const Text(
                   'Kitu Bitu',
@@ -110,10 +119,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 const Text(
                   'Your connection, beyond distance.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.white70,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.white70),
                 ),
                 const SizedBox(height: 42),
                 const Align(
@@ -132,51 +138,48 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'अपनी पसंद की भाषा चुनें',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 15,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 15),
                   ),
                 ),
                 const SizedBox(height: 22),
                 Container(
-  width: double.infinity,
-  padding: const EdgeInsets.symmetric(horizontal: 16),
-  decoration: BoxDecoration(
-    color: Colors.white.withValues(alpha: 0.12),
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: Colors.white30),
-  ),
-  child: DropdownButtonHideUnderline(
-    child: DropdownButton<String>(
-      value: selectedLanguage,
-      isExpanded: true,
-      hint: const Text(
-        'Select Language',
-        style: TextStyle(color: Colors.white),
-      ),
-      dropdownColor: const Color(0xFF35205F),
-      icon: const Icon(
-        Icons.keyboard_arrow_down,
-        color: Colors.white,
-      ),
-      items: languages.map((language) {
-        return DropdownMenuItem<String>(
-          value: language['english'],
-          child: Text(
-            language['name']!,
-            style: const TextStyle(color: Colors.white),
-          ),
-        );
-      }).toList(),
-      onChanged: (value) {
-        setState(() {
-          selectedLanguage = value;
-        });
-      },
-    ),
-  ),
-),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white30),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: selectedLanguage,
+                      isExpanded: true,
+                      hint: const Text(
+                        'Select Language',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      dropdownColor: const Color(0xFF35205F),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: Colors.white,
+                      ),
+                      items: languages.map((language) {
+                        return DropdownMenuItem<String>(
+                          value: language['english'],
+                          child: Text(
+                            language['name']!,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedLanguage = value;
+                        });
+                      },
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
@@ -189,16 +192,17 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    onPressed: selectedLanguage == null ? null : () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WelcomeScreen(
-                            language: selectedLanguage!,
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: selectedLanguage == null
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    WelcomeScreen(language: selectedLanguage!),
+                              ),
+                            );
+                          },
                     child: const Text(
                       'Continue →',
                       style: TextStyle(
@@ -211,10 +215,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 const SizedBox(height: 18),
                 const Text(
                   'You can change your language later.',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.white60, fontSize: 12),
                 ),
               ],
             ),
@@ -255,19 +256,13 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 15),
                 Text(
                   'Your selected language: $language',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 16),
                 ),
                 const SizedBox(height: 20),
                 const Text(
                   'Stay connected with the people who matter.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 16),
                 ),
                 const SizedBox(height: 35),
                 SizedBox(
@@ -318,8 +313,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final nameController = TextEditingController();
   final usernameController = TextEditingController();
 
-DateTime? selectedDateOfBirth;
-String? selectedGender;
+  DateTime? selectedDateOfBirth;
+  String? selectedGender;
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
@@ -336,102 +331,100 @@ String? selectedGender;
     return 'KBA-$suffix';
   }
 
-  
-Future<String> saveUserProfile(User user) async {
-  final db = FirebaseFirestore.instance;
-  final privateRef = db.collection('users').doc(user.uid);
+  Future<String> saveUserProfile(User user) async {
+    final db = FirebaseFirestore.instance;
+    final privateRef = db.collection('users').doc(user.uid);
 
-  final username = usernameController.text.trim().toLowerCase();
-  final usernameRef = db.collection('usernames').doc(username);
+    final username = usernameController.text.trim().toLowerCase();
+    final usernameRef = db.collection('usernames').doc(username);
 
-  final dateOfBirth = selectedDateOfBirth;
-  final gender = selectedGender;
+    final dateOfBirth = selectedDateOfBirth;
+    final gender = selectedGender;
 
-  if (dateOfBirth == null || gender == null) {
-    throw StateError('Date of Birth and Gender are required.');
+    if (dateOfBirth == null || gender == null) {
+      throw StateError('Date of Birth and Gender are required.');
+    }
+
+    for (var attempt = 0; attempt < 10; attempt++) {
+      final uniqueId = generateUniqueId();
+      final publicRef = db.collection('publicProfiles').doc(uniqueId);
+
+      final saved = await db.runTransaction<bool>((transaction) async {
+        final usernameSnapshot = await transaction.get(usernameRef);
+        final publicSnapshot = await transaction.get(publicRef);
+        final privateSnapshot = await transaction.get(privateRef);
+
+        if (usernameSnapshot.exists || publicSnapshot.exists) {
+          return false;
+        }
+
+        if (privateSnapshot.exists) {
+          throw StateError('User profile already exists.');
+        }
+
+        final name = nameController.text.trim();
+        final createdAt = FieldValue.serverTimestamp();
+
+        transaction.set(privateRef, {
+          'uid': user.uid,
+          'name': name,
+          'email': user.email,
+          'uniqueId': uniqueId,
+          'username': username,
+          'dateOfBirth': Timestamp.fromDate(dateOfBirth),
+          'gender': gender,
+          'createdAt': createdAt,
+        });
+
+        transaction.set(publicRef, {
+          'uid': user.uid,
+          'uniqueId': uniqueId,
+          'username': username,
+          'displayName': name,
+          'photoUrl': null,
+          'createdAt': createdAt,
+        });
+
+        transaction.set(usernameRef, {
+          'uid': user.uid,
+          'username': username,
+          'createdAt': createdAt,
+        });
+
+        return true;
+      });
+
+      if (saved) return uniqueId;
+    }
+
+    throw StateError(
+      'Username is already taken or a unique ID could not be generated.',
+    );
   }
-
-  for (var attempt = 0; attempt < 10; attempt++) {
-    final uniqueId = generateUniqueId();
-    final publicRef = db.collection('publicProfiles').doc(uniqueId);
-
-    final saved = await db.runTransaction<bool>((transaction) async {
-      final usernameSnapshot = await transaction.get(usernameRef);
-      final publicSnapshot = await transaction.get(publicRef);
-      final privateSnapshot = await transaction.get(privateRef);
-
-      if (usernameSnapshot.exists || publicSnapshot.exists) {
-        return false;
-      }
-
-      if (privateSnapshot.exists) {
-        throw StateError('User profile already exists.');
-      }
-
-      final name = nameController.text.trim();
-      final createdAt = FieldValue.serverTimestamp();
-
-      transaction.set(privateRef, {
-        'uid': user.uid,
-        'name': name,
-        'email': user.email,
-        'uniqueId': uniqueId,
-        'username': username,
-        'dateOfBirth': Timestamp.fromDate(dateOfBirth),
-        'gender': gender,
-        'createdAt': createdAt,
-      });
-
-      transaction.set(publicRef, {
-        'uid': user.uid,
-        'uniqueId': uniqueId,
-        'username': username,
-        'displayName': name,
-        'photoUrl': null,
-        'createdAt': createdAt,
-      });
-
-      transaction.set(usernameRef, {
-        'uid': user.uid,
-        'username': username,
-        'createdAt': createdAt,
-      });
-
-      return true;
-    });
-
-    if (saved) return uniqueId;
-  }
-
-  throw StateError(
-    'Username is already taken or a unique ID could not be generated.',
-  );
-}
-
 
   Future<void> createAccount() async {
     if (!_formKey.currentState!.validate()) return;
-if (selectedDateOfBirth == null) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Please select your Date of Birth')),
-  );
-  return;
-}
+    if (selectedDateOfBirth == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select your Date of Birth')),
+      );
+      return;
+    }
 
-if (selectedGender == null) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Please select your Gender')),
-  );
-  return;
-}
+    if (selectedGender == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select your Gender')),
+      );
+      return;
+    }
     User? newlyCreatedUser;
 
     try {
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      );
+            email: emailController.text.trim(),
+            password: passwordController.text,
+          );
 
       final user = credential.user;
       if (user == null) {
@@ -448,13 +441,46 @@ if (selectedGender == null) {
 
       if (!mounted) return;
 
-      
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => ProfilePhotoScreen(
             displayName: nameController.text.trim(),
             uniqueId: uniqueId,
-            onContinue: (_) async {
+            onContinue: (photo) async {
+              if (photo != null) {
+                final photoPath = '${user.uid}/profile.jpg';
+                final photoBytes = await photo.readAsBytes();
+
+                await Supabase.instance.client.storage
+                    .from('user-photos')
+                    .uploadBinary(
+                      photoPath,
+                      photoBytes,
+                      fileOptions: FileOptions(
+                        contentType: photo.mimeType ?? 'image/jpeg',
+                        upsert: true,
+                      ),
+                    );
+
+                final batch = FirebaseFirestore.instance.batch();
+
+                batch.update(
+                  FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user.uid),
+                  {'photoPath': photoPath},
+                );
+
+                batch.update(
+                  FirebaseFirestore.instance
+                      .collection('publicProfiles')
+                      .doc(uniqueId),
+                  {'photoPath': photoPath},
+                );
+
+                await batch.commit();
+              }
+
               if (!mounted) return;
 
               Navigator.of(context).push(
@@ -464,9 +490,7 @@ if (selectedGender == null) {
                       await FirebaseFirestore.instance
                           .collection('users')
                           .doc(user.uid)
-                          .update({
-                        'companionChoice': companion,
-                      });
+                          .update({'companionChoice': companion});
 
                       if (!mounted) return;
 
@@ -488,7 +512,6 @@ if (selectedGender == null) {
           ),
         ),
       );
-
     } on FirebaseAuthException catch (e) {
       final userToRollback = newlyCreatedUser;
       if (userToRollback != null) {
@@ -515,9 +538,8 @@ if (selectedGender == null) {
           message = e.message ?? 'Account creation failed.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       final userToRollback = newlyCreatedUser;
       if (userToRollback != null) {
@@ -528,9 +550,8 @@ if (selectedGender == null) {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Registration failed: $e')));
     }
   }
 
@@ -583,11 +604,11 @@ if (selectedGender == null) {
                   icon: Icons.person,
                 ),
                 const SizedBox(height: 16),
-_buildField(
-  controller: usernameController,
-  label: 'Username',
-  icon: Icons.alternate_email,
-),
+                _buildField(
+                  controller: usernameController,
+                  label: 'Username',
+                  icon: Icons.alternate_email,
+                ),
                 const SizedBox(height: 16),
                 _buildField(
                   controller: emailController,
@@ -596,65 +617,74 @@ _buildField(
                 ),
                 const SizedBox(height: 16),
 
-ListTile(
-  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-  shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(14),
-    side: BorderSide(color: Colors.white24),
-  ),
-  leading: const Icon(Icons.calendar_month, color: Colors.white70),
-  title: Text(
-    selectedDateOfBirth == null
-        ? 'Date of Birth'
-        : '${selectedDateOfBirth!.day}/${selectedDateOfBirth!.month}/${selectedDateOfBirth!.year}',
-    style: const TextStyle(color: Colors.white),
-  ),
-  trailing: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-  onTap: () async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(2005, 1, 1),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-    );
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(color: Colors.white24),
+                  ),
+                  leading: const Icon(
+                    Icons.calendar_month,
+                    color: Colors.white70,
+                  ),
+                  title: Text(
+                    selectedDateOfBirth == null
+                        ? 'Date of Birth'
+                        : '${selectedDateOfBirth!.day}/${selectedDateOfBirth!.month}/${selectedDateOfBirth!.year}',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  trailing: const Icon(
+                    Icons.arrow_drop_down,
+                    color: Colors.white70,
+                  ),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime(2005, 1, 1),
+                      firstDate: DateTime(1900),
+                      lastDate: DateTime.now(),
+                    );
 
-    if (picked != null) {
-      setState(() {
-        selectedDateOfBirth = picked;
-      });
-    }
-  },
-),
+                    if (picked != null) {
+                      setState(() {
+                        selectedDateOfBirth = picked;
+                      });
+                    }
+                  },
+                ),
 
-const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-DropdownButtonFormField<String>(
-  initialValue: selectedGender,
-  dropdownColor: const Color(0xFF29204F),
-  decoration: InputDecoration(
-    labelText: 'Gender',
-    labelStyle: const TextStyle(color: Colors.white70),
-    prefixIcon: const Icon(Icons.person_outline, color: Colors.white70),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-    ),
-  ),
-  style: const TextStyle(color: Colors.white),
-  items: const [
-    DropdownMenuItem(value: 'Male', child: Text('Male')),
-    DropdownMenuItem(value: 'Female', child: Text('Female')),
-    DropdownMenuItem(value: 'Other', child: Text('Other')),
-    DropdownMenuItem(
-      value: 'Prefer not to say',
-      child: Text('Prefer not to say'),
-    ),
-  ],
-  onChanged: (value) {
-    setState(() {
-      selectedGender = value;
-    });
-  },
-),
+                DropdownButtonFormField<String>(
+                  initialValue: selectedGender,
+                  dropdownColor: const Color(0xFF29204F),
+                  decoration: InputDecoration(
+                    labelText: 'Gender',
+                    labelStyle: const TextStyle(color: Colors.white70),
+                    prefixIcon: const Icon(
+                      Icons.person_outline,
+                      color: Colors.white70,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  style: const TextStyle(color: Colors.white),
+                  items: const [
+                    DropdownMenuItem(value: 'Male', child: Text('Male')),
+                    DropdownMenuItem(value: 'Female', child: Text('Female')),
+                    DropdownMenuItem(value: 'Other', child: Text('Other')),
+                    DropdownMenuItem(
+                      value: 'Prefer not to say',
+                      child: Text('Prefer not to say'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      selectedGender = value;
+                    });
+                  },
+                ),
                 const SizedBox(height: 16),
                 _buildField(
                   controller: passwordController,
@@ -674,7 +704,7 @@ DropdownButtonFormField<String>(
                   height: 54,
                   child: ElevatedButton(
                     onPressed: createAccount,
-                     
+
                     child: const Text(
                       'Create Account',
                       style: TextStyle(fontSize: 17),
@@ -687,7 +717,11 @@ DropdownButtonFormField<String>(
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
+                        builder: (context) => LoginScreen(
+                          onCreateAccount: () {
+                            Navigator.pop(context);
+                          },
+                        ),
                       ),
                     );
                   },
@@ -720,9 +754,7 @@ DropdownButtonFormField<String>(
         prefixIcon: Icon(icon, color: Colors.white70),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.08),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
@@ -732,21 +764,20 @@ DropdownButtonFormField<String>(
           return 'Please enter a valid email';
         }
         if (label == 'Username') {
-  final username = value.trim();
+          final username = value.trim();
 
-  if (username.length < 4) {
-    return 'Username must be at least 4 characters';
-  }
+          if (username.length < 4) {
+            return 'Username must be at least 4 characters';
+          }
 
-  if (!RegExp(r'^[a-z0-9_]+$').hasMatch(username)) {
-    return 'Use lowercase letters, numbers and underscore only';
-  }
-}
+          if (!RegExp(r'^[a-z0-9_]+$').hasMatch(username)) {
+            return 'Use lowercase letters, numbers and underscore only';
+          }
+        }
         if (label == 'Password' && value.length < 6) {
           return 'Password must be at least 6 characters';
         }
-        if (label == 'Confirm Password' &&
-            value != passwordController.text) {
+        if (label == 'Confirm Password' && value != passwordController.text) {
           return 'Passwords do not match';
         }
         return null;

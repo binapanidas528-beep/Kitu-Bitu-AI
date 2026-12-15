@@ -203,7 +203,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               const SizedBox(height: 28),
               const Text(
-                'Choose Your AI Companion',
+                'Choose Your Companion',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -219,14 +219,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
               companionCard(
                 name: 'Kitu',
-                subtitle: 'Your AI Boy Companion',
+                subtitle: 'Your friendly companion',
                 emoji: '💙',
                 value: 'Kitu',
               ),
               const SizedBox(height: 14),
               companionCard(
                 name: 'Bitu',
-                subtitle: 'Your AI Girl Companion',
+                subtitle: 'Your caring companion',
                 emoji: '💗',
                 value: 'Bitu',
               ),
