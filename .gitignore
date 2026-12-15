@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase Admin SDK credentials - NEVER commit
+/firebase-service-account.json
+*-firebase-adminsdk-*.json
+*.service-account.json
+
+# Node.js dependencies
+/firebase-admin-tools/node_modules/

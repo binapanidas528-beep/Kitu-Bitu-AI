@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'account_recovery_screen.dart';
 import 'home_screen.dart';
+import 'companion_selection_screen.dart';
+
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final VoidCallback onCreateAccount;
+
+  const LoginScreen({super.key, required this.onCreateAccount});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -28,57 +34,86 @@ class _LoginScreenState extends State<LoginScreen> {
         password: passwordController.text,
       );
 
-      
-final user = FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
 
-if (user == null) return;
+      if (user == null) return;
 
-final profileSnapshot = await FirebaseFirestore.instance
-    .collection('users')
-    .doc(user.uid)
-    .get();
+      final tokenResult = await user.getIdTokenResult(true);
+      debugPrint('Firebase role claim: ${tokenResult.claims?['role']}');
 
-if (!mounted) return;
+      final profileSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
 
-if (!profileSnapshot.exists) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Profile not found. Please register again.'),
-    ),
-  );
-  return;
-}
+      if (!mounted) return;
 
-final profile = profileSnapshot.data()!;
+      if (!profileSnapshot.exists) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => AccountRecoveryScreen(user: user)),
+        );
+        return;
+      }
 
-final displayName =
-    profile['name'] as String? ?? user.displayName ?? 'Friend';
+      final profile = profileSnapshot.data()!;
 
-final uniqueId = profile['uniqueId'] as String? ?? '';
+      final displayName =
+          profile['name'] as String? ?? user.displayName ?? 'Friend';
 
-final companion = profile['companionChoice'] as String? ?? '';
+      final uniqueId = profile['uniqueId'] as String? ?? '';
 
-if (uniqueId.isEmpty ||
-    (companion != 'Kitu' && companion != 'Bitu')) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Your profile is incomplete. Please contact support.'),
-    ),
-  );
-  return;
-}
+      final companion = profile['companionChoice'] as String? ?? '';
 
-Navigator.of(context).pushAndRemoveUntil(
-  MaterialPageRoute(
-    builder: (_) => HomeScreen(
-      displayName: displayName,
-      uniqueId: uniqueId,
-      companion: companion,
-    ),
-  ),
-  (route) => false,
-);
+      if (uniqueId.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Your KBA ID is missing. Profile recovery is required.',
+            ),
+          ),
+        );
+        return;
+      }
 
+      if (companion != 'Kitu' && companion != 'Bitu') {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CompanionSelectionScreen(
+              onContinue: (selectedCompanion) async {
+                await FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(user.uid)
+                    .update({'companionChoice': selectedCompanion});
+
+                if (!mounted) return;
+
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder: (_) => HomeScreen(
+                      displayName: displayName,
+                      uniqueId: uniqueId,
+                      companion: selectedCompanion,
+                    ),
+                  ),
+                  (route) => false,
+                );
+              },
+            ),
+          ),
+        );
+        return;
+      }
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(
+            displayName: displayName,
+            uniqueId: uniqueId,
+            companion: companion,
+          ),
+        ),
+        (route) => false,
+      );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -105,9 +140,8 @@ Navigator.of(context).pushAndRemoveUntil(
           message = e.message ?? 'Login failed. Please try again.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -128,9 +162,7 @@ Navigator.of(context).pushAndRemoveUntil(
     }
 
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(
-        email: email,
-      );
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
 
       if (!mounted) return;
 
@@ -143,9 +175,7 @@ Navigator.of(context).pushAndRemoveUntil(
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? 'Could not send reset email.'),
-        ),
+        SnackBar(content: Text(e.message ?? 'Could not send reset email.')),
       );
     }
   }
@@ -186,7 +216,7 @@ Navigator.of(context).pushAndRemoveUntil(
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Login to your Kitu-Bitu AI account',
+                  'Login to your Kitu Bitu account',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white70),
                 ),
@@ -271,10 +301,16 @@ Navigator.of(context).pushAndRemoveUntil(
                     onPressed: isLoading ? null : login,
                     child: isLoading
                         ? const CircularProgressIndicator()
-                        : const Text(
-                            'Login',
-                            style: TextStyle(fontSize: 17),
-                          ),
+                        : const Text('Login', style: TextStyle(fontSize: 17)),
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                TextButton(
+                  onPressed: isLoading ? null : widget.onCreateAccount,
+                  child: const Text(
+                    'Create New Account',
+                    style: TextStyle(color: Color(0xFFAA98FF), fontSize: 16),
                   ),
                 ),
               ],

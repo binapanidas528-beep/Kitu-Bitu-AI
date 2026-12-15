@@ -73,7 +73,14 @@ class _CompanionSelectionScreenState
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 65)),
+            Image.asset(
+  value == 'Kitu'
+      ? 'assets/characters/kitu.png'
+      : 'assets/characters/bitu_provisional.png',
+  height: 190,
+  width: 150,
+  fit: BoxFit.contain,
+),
             const SizedBox(height: 12),
             Text(
               name,

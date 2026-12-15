@@ -1,0 +1,192 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class ExpressionsScreen extends StatelessWidget {
+  const ExpressionsScreen({super.key});
+
+  static const Color background = Color(0xFF100D20);
+
+  Widget _characterTab({
+    required String name,
+    required String description,
+    required String asset,
+    required Color accent,
+  }) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          Text(
+            name,
+            style: GoogleFonts.poppins(
+              color: accent,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            height: 390,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF211A38),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                asset,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'More expressions coming soon!',
+            style: GoogleFonts.poppins(
+              color: accent,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: background,
+        appBar: AppBar(
+          backgroundColor: background,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: Text(
+            'Expressions Studio',
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          bottom: const TabBar(
+            indicatorColor: Color(0xFFB98AFF),
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white54,
+            tabs: [
+              Tab(text: 'Kitu 💙'),
+              Tab(text: 'Bitu 💗'),
+            ],
+          ),
+        ),
+        body: const TabBarView(
+          children: [_KituExpressionView(), _BituExpressionView()],
+        ),
+      ),
+    );
+  }
+}
+
+class _KituExpressionView extends StatelessWidget {
+  const _KituExpressionView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _ExpressionContent(
+      name: 'Kitu 💙',
+      description: 'Kitu is here with his friendly blinking animation.',
+      asset: 'assets/characters/kitu_blink_preview.gif',
+      accent: Color(0xFF72C8FF),
+    );
+  }
+}
+
+class _BituExpressionView extends StatelessWidget {
+  const _BituExpressionView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _ExpressionContent(
+      name: 'Bitu 💗',
+      description: 'Watch Bitu smile, wink, wave and share lovely moments.',
+      asset: 'assets/characters/bitu_expressions.gif',
+      accent: Color(0xFFFF82C5),
+    );
+  }
+}
+
+class _ExpressionContent extends StatelessWidget {
+  final String name;
+  final String description;
+  final String asset;
+  final Color accent;
+
+  const _ExpressionContent({
+    required this.name,
+    required this.description,
+    required this.asset,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Text(
+            name,
+            style: GoogleFonts.poppins(
+              color: accent,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 13),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            height: 390,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF211A38),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: accent.withValues(alpha: 0.4)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                asset,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'More expressions coming soon!',
+            style: GoogleFonts.poppins(color: accent, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+}
